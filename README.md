@@ -32,6 +32,13 @@ page and ask, for example, "Which projects use Laravel?"
 
 ![AI Connect chat panel showing the connect options](docs/step-3-chat.png)
 
+**4. The result.** Asked "Which projects use Laravel?", the chat runs the
+local `search_projects` tool and answers from the page data: the FEB UNSAP
+Portal, with its stack and scale. Visitors get a few free answers on this
+site before connecting their own AI account.
+
+![Chat answer grounded in the page data via the search_projects tool](docs/step-4-result.png)
+
 ## Run it locally
 
 No build step and no package install. Serve the folder with any static server:
