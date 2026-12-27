@@ -9,6 +9,29 @@ The chat is grounded in the page itself. A local `search_projects` tool exposes
 the project list rendered on the page, so answers about projects, skills and
 experience come from that data instead of the model's memory.
 
+## Demo walkthrough
+
+Live at <https://renohidayat.github.io/aiconnect-portfolio-demo/>. Screenshots
+below are from the deployed page, captured 27 December 2026.
+
+**1. The page.** One static HTML file. The chat launcher sits in the corner;
+the page itself explains that answers run on the visitor's own account.
+
+![Demo home page with the AI Connect chat launcher in the corner](docs/step-1-home.png)
+
+**2. The data the chat searches.** Five projects, rendered as cards from the
+same `PROJECTS` array the local `search_projects` tool reads, so the visible
+page and the chat's answers cannot drift apart.
+
+![Project cards the chat can search](docs/step-2-projects.png)
+
+**3. The chat panel.** Opening the launcher shows the connect window: add AI
+Wallet, or sign in with TensorPass / OpenRouter. No account is connected in
+this screenshot, so no answer is shown — connect your own account on the live
+page and ask, for example, "Which projects use Laravel?"
+
+![AI Connect chat panel showing the connect options](docs/step-3-chat.png)
+
 ## Run it locally
 
 No build step and no package install. Serve the folder with any static server:
