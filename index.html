@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Connect Demo — M. Reno Hidayat</title>
+  <meta name="description" content="A small static demo of TensorPass AI Connect: an AI chat that answers on each visitor's own AI account, with a local search tool over a project list.">
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #171717;
+      --muted: #525252;
+      --border: #e5e5e5;
+      --accent: #171717;
+      --code-bg: #f5f5f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0a0a0a;
+        --surface: #171717;
+        --text: #fafafa;
+        --muted: #a3a3a3;
+        --border: #262626;
+        --accent: #fafafa;
+        --code-bg: #1c1c1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 64px 24px 96px; }
+    header { margin-bottom: 40px; }
+    .eyebrow {
+      font-size: 13px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted); margin: 0 0 12px;
+    }
+    h1 { font-size: 32px; line-height: 1.2; margin: 0 0 16px; letter-spacing: -.02em; }
+    .lede { font-size: 18px; color: var(--muted); margin: 0; }
+    section { margin-top: 40px; }
+    h2 { font-size: 20px; margin: 0 0 12px; letter-spacing: -.01em; }
+    p { margin: 0 0 12px; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code {
+      font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--code-bg); padding: 2px 6px; border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; overflow-x: auto;
+    }
+    pre code { background: none; padding: 0; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 24px;
+    }
+    .card h3 { margin: 0 0 4px; font-size: 16px; }
+    .card p { color: var(--muted); margin: 0; font-size: 15px; }
+    .grid { display: grid; gap: 12px; }
+    footer {
+      margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 14px;
+    }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">TensorPass AI Connect · Demo</p>
+      <h1>An AI chat that runs on the visitor's own account</h1>
+      <p class="lede">
+        This page embeds <a href="https://github.com/tensorpass/aiconnect">AI Connect</a>,
+        TensorPass's open source SDK. Answers run on each visitor's own ChatGPT, Claude,
+        Gemini or OpenRouter account through AI Wallet, so this site holds no provider
+        key and pays nothing per answer.
+      </p>
+    </header>
+
+    <section>
+      <h2>Try it</h2>
+      <p>
+        Open the chat in the corner and ask about the projects below, for example
+        <em>"Which projects use Laravel?"</em> or <em>"Show me the machine learning work."</em>
+        The chat searches this page's own data through a local tool before it answers.
+      </p>
+      <p>
+        You will need <a href="https://tensorpass.app">AI Wallet</a> with an AI account
+        connected, or you can sign in from the connect window.
+      </p>
+    </section>
+
+    <section>
+      <h2>Projects the chat can search</h2>
+      <div class="grid" id="projects"></div>
+    </section>
+
+    <section>
+      <h2>How it is wired</h2>
+      <p>One script tag and one element. No build step, no backend:</p>
+      <pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+  data-site-key="tpk_..." defer&gt;&lt;/script&gt;
+
+&lt;aiconnect-chat variant="popup" credit
+  system="You answer questions about this site."&gt;&lt;/aiconnect-chat&gt;</code></pre>
+      <p>
+        The project data is exposed to the model through the element's
+        <code>tools</code> property (<code>listTools</code> / <code>callTool</code>),
+        so the answer is grounded in this page instead of the model's memory.
+      </p>
+    </section>
+
+    <footer>
+      Built by <a href="https://github.com/Renohidayat">M. Reno Hidayat</a> ·
+      <a href="https://renohidayat.my.id">renohidayat.my.id</a> ·
+      AI Connect is Apache-2.0, this demo is MIT.
+    </footer>
+  </main>
+
+  <!--
+    Replace the placeholder below with your own TensorPass site key.
+    Create one at https://plan.tensorpass.app/sites (sign in first),
+    or run: npx @tensorpass/aiconnect site-key <your-domain>
+    The key is public by design: it starts with tpk_ and grants no access by itself.
+  -->
+  <aiconnect-chat
+    variant="popup"
+    credit
+    system="You answer questions about M. Reno Hidayat and the projects on this page. Always call search_projects before answering a question about projects, skills or experience, and base your answer on what it returns. If the search returns nothing relevant, say so plainly instead of guessing.">
+  </aiconnect-chat>
+
+  <script>
+    'use strict';
+
+    // Single source of truth: the cards on this page and the chat tool
+    // read from the same list, so they can never drift apart.
+    const PROJECTS = [
+      {
+        title: 'FEB UNSAP Portal',
+        stack: ['Laravel 12', 'PHP 8.2', 'MySQL', 'Tailwind CSS'],
+        summary: 'Faculty portal built freelance for Universitas Sebelas April: 30 models, 59 migrations, 64 controllers and 201 Blade views, serving 1,500+ students, 45+ lecturers and 5,000+ alumni records.',
+      },
+      {
+        title: 'YouTube Comment Sentiment Analysis',
+        stack: ['Python', 'scikit-learn', 'TF-IDF', 'SVM'],
+        summary: 'Undergraduate thesis: sentiment classification of 2,561 YouTube comments with an SVM (RBF kernel) tuned by GridSearchCV. Accuracy 75.24%, weighted F1 73.46%, inter-annotator agreement Fleiss kappa 0.8635.',
+      },
+      {
+        title: 'NimeXx',
+        stack: ['Flutter', 'Dart', 'Firebase'],
+        summary: 'Anime app built and maintained independently, with its own landing page and release pipeline.',
+      },
+      {
+        title: 'SIPENA',
+        stack: ['Flutter', 'React', 'Node.js', 'Firebase'],
+        summary: 'Cross-platform app with a React PWA companion and a Node.js/Firebase backend.',
+      },
+      {
+        title: 'Jelajah Nusantara AI',
+        stack: ['Vite', 'Express', 'DeepSeek API'],
+        summary: 'AI-assisted exploration of Indonesian destinations, with an LLM API behind an Express service.',
+      },
+    ];
+
+    // Render the visible cards from the same data the tool searches.
+    const grid = document.getElementById('projects');
+    for (const project of PROJECTS) {
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const heading = document.createElement('h3');
+      heading.textContent = project.title;
+
+      const body = document.createElement('p');
+      body.textContent = `${project.stack.join(' · ')} — ${project.summary}`;
+
+      card.append(heading, body);
+      grid.append(card);
+    }
+
+    // Local tool for the chat. The element accepts the property before the
+    // SDK script loads and adopts the value when it is defined.
+    document.querySelector('aiconnect-chat').tools = {
+      async listTools() {
+        return [{
+          name: 'search_projects',
+          description: 'Search M. Reno Hidayat\'s projects by keyword, technology or topic. Returns matching projects with their stack and summary.',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              query: {
+                type: 'string',
+                description: 'Words of a project title, a technology (for example Laravel, Flutter, Python) or a topic (for example machine learning).',
+              },
+            },
+            required: ['query'],
+          },
+        }];
+      },
+
+      async callTool(name, args) {
+        if (name !== 'search_projects') {
+          throw new Error(`Unknown tool ${name}`);
+        }
+        const words = String(args.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+        const matches = PROJECTS.filter((project) => {
+          const haystack = `${project.title} ${project.stack.join(' ')} ${project.summary}`.toLowerCase();
+          return words.some((word) => haystack.includes(word));
+        });
+        return JSON.stringify(matches.length ? matches : { result: 'No matching projects.' });
+      },
+    };
+  </script>
+
+  <!-- TODO: replace tpk_REPLACE_WITH_YOUR_SITE_KEY with your real site key. -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+    data-site-key="tpk_REPLACE_WITH_YOUR_SITE_KEY"
+    defer></script>
+</body>
+</html>
